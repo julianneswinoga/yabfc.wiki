@@ -108,7 +108,76 @@ programHeaderText.p_memsz  = lengthofdata;
 programHeaderText.p_align  = 0x0;                          // No alignment
 ```
 
+Notice how we define the .data section as a relative offset directly after the .text section, as well as the permissions on each segment.  You cannot write to the .text section but you can read, write, as well as execute data from the .data section.
+
 # Section Header Table
+
+The section headers are much the same thing as the program headers, just filling in the 'where' and 'how much' of the data in our file.  One (semi) important piece of information is the sh_name value.  This is the index of the string table of where to read the actual name of the section.  For example, if the string data is composed of
+```C
+"\0.text\0.data\0.shrtrab\0"
+```
+The sh_name values will be as follows:
+
+Section | sh_name
+--- | ---
+Null | 0
+.text | 1
+.data | 7
+.shrtrab | 13
+
+Since there is four section headers, I will only highlight the differences.
+
+Same for all:
+```C
+sectionHeaderNull.sh_link      = 0; // Currently unused
+sectionHeaderNull.sh_info      = 0;
+sectionHeaderNull.sh_addralign = 0;
+sectionHeaderNull.sh_entsize   = 0;
+```
+
+Null Header
+```C
+Elf64_Shdr sectionHeaderNull;
+sectionHeaderNull.sh_name      = 0;
+sectionHeaderNull.sh_type      = SHT_NULL;
+sectionHeaderNull.sh_flags     = 0;
+sectionHeaderNull.sh_addr      = 0;
+sectionHeaderNull.sh_offset    = 0;
+sectionHeaderNull.sh_size      = 0;
+```
+
+.text Header
+```C
+Elf64_Shdr sectionHeaderText;
+sectionHeaderText.sh_name      = 1;
+sectionHeaderText.sh_type      = SHT_PROGBITS;              // Type of the segment
+sectionHeaderText.sh_flags     = SHF_ALLOC + SHF_EXECINSTR; // Section permissions
+sectionHeaderText.sh_addr      = TEXT_MEM_LOC;              // Section memory location
+sectionHeaderText.sh_offset    = TEXT_FILE_LOC;             // Section file location
+sectionHeaderText.sh_size      = lengthoftext;              // Segment size
+```
+
+.data Header
+```C
+Elf64_Shdr sectionHeaderData;
+sectionHeaderData.sh_name      = 7;
+sectionHeaderData.sh_type      = SHT_PROGBITS;
+sectionHeaderData.sh_flags     = SHF_ALLOC + SHF_WRITE;
+sectionHeaderData.sh_addr      = TEXT_MEM_LOC + lengthoftext;
+sectionHeaderData.sh_offset    = TEXT_FILE_LOC + lengthoftext;
+sectionHeaderData.sh_size      = lengthofdata;
+```
+
+.shrtrab Header
+```C
+Elf64_Shdr sectionHeaderShrtrab;
+sectionHeaderShrtrab.sh_name      = 13;
+sectionHeaderShrtrab.sh_type      = SHT_STRTAB;
+sectionHeaderShrtrab.sh_flags     = 0;
+sectionHeaderShrtrab.sh_addr      = 0;
+sectionHeaderShrtrab.sh_offset    = TEXT_FILE_LOC + lengthoftext;
+sectionHeaderShrtrab.sh_size      = lengthofstringtable;
+```
 
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
