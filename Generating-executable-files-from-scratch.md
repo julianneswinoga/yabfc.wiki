@@ -72,6 +72,17 @@ ELFHeader.e_ehsize  = sizeof(Elf64_Ehdr); // ELF Header size
 
 As the section header table is at the end of the file, and we don't actually have any data in the file yet, we hold off setting the section header table offset for now.
 
+## Section Sizing
+Next up is to tell the ELF header how many sections we have and how big they are.
+```C
+ELFHeader.e_phentsize = PGM_HEADER_SIZE; // Size of each program header
+ELFHeader.e_phnum = PGM_HEADER_NUM;      // Number of entries in program header table
+ELFHeader.e_shentsize = SEC_HEADER_SIZE; // Section header size, in bytes
+ELFHeader.e_shnum = SEC_HEADER_NUM;      // Number of entries in section header
+
+ELFHeader.e_shstrndx = e_shstrndx; // Section header table index of the entry associated with the section name string table, to be set later
+```
+
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
