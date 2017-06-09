@@ -49,7 +49,7 @@ The structure of our ELF file will be as follows:
 ## File layout:
 Section | Notes
 --- | ---
-ELF Header | -
+ELF Header | How the file is laid out
 Program Header Table: Program Header 1 | For the .text section
 Program Header Table: Program Header 2 | For the .data section
 .text section | x86 Assembly code
@@ -59,8 +59,6 @@ Section Header table: Section Header 1 | Mandatory null section
 Section Header table: Section Header 2 | For the .text section
 Section Header table: Section Header 3 | For the .data section
 Section Header table: Section Header 4 | For the .shrtrab section
-
-The ELF header is the first thing in the file.  Directly following that is the program header table, with two program headers following.
 
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
