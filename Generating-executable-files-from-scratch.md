@@ -23,7 +23,12 @@ ELFHeader.e_machine = EM_X86_64;          // AMD x86-64
 ELFHeader.e_version = EV_CURRENT;         // Current version
 ```
 
-After this, things start to get a little more complicated.  We need to configure the entry point of the program, program & section header table offsets as well as header sizes.
+After this, things start to get a little more complicated.  We need to configure the entry point of the program, program & section header table offsets as well as header sizes.  The ELF specification does not define where all the different sections are to be placed in the file as long as the memory offsets correspond to a section of memory with the correct data.  An important distinction here is the difference between memory on file and program runtime memory, hereby referred to as memory location (_MEM_LOC) and file location (_FILE_LOC).
+
+File location is the physical address offsets (offsets because the operating system abstracts the ACTUAL physical address) of the file that you are creating.  This is telling the operating system where to look in your file in order to read the correct data.  This data is then put into the program runtime memory ([virtual address space](https://en.wikipedia.org/wiki/Virtual_address_space)) where it can be dynamically read by the program.  Saying that, we need to start by picking a virtual address from where to base the program.
+
+# Arbitrary numbers and where to find them
+I initially was planning to make a 32 bit ELF, so initial poking around on various threads lead me to the magical "somewhere above `0x8048000`" number which is ~128 MiB.  In 64 bit land, the `0x4000000` address seemed to be used so this is now the origin memory address used going forward.  A thread that explains some of the magic that these numbers represent is [here](https://stackoverflow.com/questions/39689516/why-is-address-0x400000-chosen-as-a-start-of-text-segment-in-x86-64-abi).
 
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
