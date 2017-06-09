@@ -60,6 +60,18 @@ Section Header table: Section Header 2 | For the .text section
 Section Header table: Section Header 3 | For the .data section
 Section Header table: Section Header 4 | For the .shrtrab section
 
+We can now start to plug some values into the ELF header on where data is located.
+
+```C
+ELFHeader.e_entry   = ENTRY_POINT;        // Entry point of program
+ELFHeader.e_phoff   = PGM_HEADER_TBL_LOC; // Program header table offset
+ELFHeader.e_shoff   = 0x0;                // Section header table offset
+ELFHeader.e_flags   = 0x0;                // Processor specific flags
+ELFHeader.e_ehsize  = sizeof(Elf64_Ehdr); // ELF Header size
+```
+
+As the section header table is at the end of the file, and we don't actually have any data in the file yet, we hold off setting the section header table offset for now.
+
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
