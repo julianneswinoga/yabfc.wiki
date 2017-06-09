@@ -80,8 +80,35 @@ ELFHeader.e_phnum = PGM_HEADER_NUM;      // Number of entries in program header 
 ELFHeader.e_shentsize = SEC_HEADER_SIZE; // Section header size, in bytes
 ELFHeader.e_shnum = SEC_HEADER_NUM;      // Number of entries in section header
 
-ELFHeader.e_shstrndx = e_shstrndx; // Section header table index of the entry associated with the section name string table, to be set later
+ELFHeader.e_shstrndx = SHN_UNDEF; // Section header table index of the entry associated with the section name string table, to be set later
 ```
+
+# Program Header Table
+Let's assume that we already have an array of bytes that represent out assembly code (I will talk about some gotchas with this later).  We now need a program header to represent this data.  As we have two segments of data (.text and .data), we need two program headers.  This is fortunately relatively easy to set up.
+
+```C
+Elf64_Phdr programHeaderText;
+programHeaderText.p_type   = PT_LOAD;
+programHeaderText.p_flags  = PF_R + PF_X;      // Segment permissions
+programHeaderText.p_offset = TEXT_FILE_LOC;    // File offset for the contents of the segment
+programHeaderText.p_vaddr  = TEXT_MEM_LOC;     // Virtual address where the segment will be loaded
+programHeaderText.p_paddr  = TEXT_MEM_LOC;     // Same as p_vaddr for "reasons"
+programHeaderText.p_filesz = lengthoftext;     // Length of segment in bytes
+programHeaderText.p_memsz  = lengthoftext;
+programHeaderText.p_align  = 0x0;              // No alignment
+
+Elf64_Phdr programHeaderData;
+programHeaderText.p_type   = PT_LOAD;
+programHeaderText.p_flags  = PF_R + PF_W + PF_X;           // Segment permissions
+programHeaderText.p_offset = TEXT_FILE_LOC + lengthoftext; // File offset for the contents of the segment
+programHeaderText.p_vaddr  = TEXT_MEM_LOC + lengthoftext;  // Virtual address where the segment will be loaded
+programHeaderText.p_paddr  = TEXT_MEM_LOC + lengthoftext;  // Same as p_vaddr for "reasons"
+programHeaderText.p_filesz = lengthofdata;                 // Length of segment in bytes
+programHeaderText.p_memsz  = lengthofdata;
+programHeaderText.p_align  = 0x0;                          // No alignment
+```
+
+# Section Header Table
 
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
