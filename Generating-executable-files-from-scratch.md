@@ -5,3 +5,4 @@ The first step in getting the operating system to execute arbitrary assembly is 
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
 * http://nullprogram.com/blog/2016/11/17/ - "A Magnetized Needle and a Steady Hand", making an ELF file with `echo` commands
+* https://defuse.ca/online-x86-assembler.htm - x86 intel-style instruction assembler
