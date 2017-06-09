@@ -238,6 +238,9 @@ uint8_t machCode[] = {0x48, 0xC7, 0xC2, 0x01, 0x00, 0x00, 0x00, 0x48, 0x89, 0xE6
 ```
 Input is almost exactly the same as printing, only using sys_read instead of sys_write.  As such, it places a character into the memory location pointed to by the stack pointer.
 
+# Conclusion
+Putting this all together will give you a bare minimum executable file that the operating system will accept.  As such, there are no debugging symbols and barely any metadata for a debugger to work with.  All of these code snippets are slightly modified examples from my [YABFC](https://github.com/cameronswinoga/yabfc) repository.  If you notice anything wrong, or need any clarification just ask!  This is GitHub after all :smile:
+
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
