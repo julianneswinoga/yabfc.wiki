@@ -195,6 +195,48 @@ mov rdx, rsp
 and rsp, 0xfffffffffffffff0
 sub rsp, 8
 ```
+```C
+uint8_t machCode[] = {0x48, 0x31, 0xED, 0x49, 0x89, 0xD1, 0x5E, 0x48, 0x89, 0xE2, 0x48, 0x83, 0xE4, 0xF0, 0x48, 0x83, 0xEC, 0x08};
+```
+This is a snippet to set up the stack, I found it somewhere but can't remember where now.
+
+## Exit code
+```NASM
+mov rax, 1
+mov rbx, 0
+int 0x80
+```
+```C
+uint8_t machCode[] = {0x48, 0xC7, 0xC0, 0x01, 0x00, 0x00, 0x00, 0x48, 0xC7, 0xC3, 0x00, 0x00, 0x00, 0x00, 0xCD, 0x80};
+```
+This is a snippet to exit with exit code 0 (as controlled by `rbx`).
+
+
+## Printing
+```NASM
+mov rdx, 1   # 1 char
+mov rsi, rsp # char *buf
+mov rdi, 1   # fd = stdout
+mov rax, 1   # sys_write
+syscall
+```
+```C
+uint8_t machCode[] = {0x48, 0xC7, 0xC2, 0x01, 0x00, 0x00, 0x00, 0x48, 0x89, 0xE6, 0x48, 0xC7, 0xC7, 0x01, 0x00, 0x00, 0x00, 0x48, 0xC7, 0xC0, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05};
+```
+This snippet caused me a lot of trouble.  Up until I got this working, I was using the 32 bit assembly `int 0x80` system interrupt.  However after much research onto why system interrupt #1 was not printing anything, I have concluded that in x86_64, `int 0x80` and `syscall` do wildly different things.  Currently this snippet just prints 1 character that is located at the stack pointer.
+
+## Input
+```NASM
+mov rdx, 1   # 1 char
+mov rsi, rsp # char *buf
+mov rdi, 0   # fd = stdin
+mov rax, 0   # sys_read
+syscall
+```
+```C
+uint8_t machCode[] = {0x48, 0xC7, 0xC2, 0x01, 0x00, 0x00, 0x00, 0x48, 0x89, 0xE6, 0x48, 0xC7, 0xC7, 0x00, 0x00, 0x00, 0x00, 0x48, 0xC7, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x0F, 0x05};
+```
+Input is almost exactly the same as printing, only using sys_read instead of sys_write.  As such, it places a character into the memory location pointed to by the stack pointer.
 
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
