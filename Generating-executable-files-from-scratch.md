@@ -179,6 +179,23 @@ sectionHeaderShrtrab.sh_offset    = TEXT_FILE_LOC + lengthoftext;
 sectionHeaderShrtrab.sh_size      = lengthofstringtable;
 ```
 
+# Assembly is fun!
+### (No it's not)
+
+Assembly is ~~fun~~ fast, but the tradeoff for this is that assembly is very low level (obviously).  However, by building an executable from scratch, we are even more limited than normal assembly.  We are not linking any libraries in this file, so *we don't have any standard functions available*.  So in order to do any input or output, we need to use the system calls directly.
+
+The scope of this project is not in order to generate bytes from assembly instructions, so I used an [online assembler](https://defuse.ca/online-x86-assembler.htm) to do the translation.  Here is a list of snippets which I found very useful.
+
+## Initialization code
+```NASM
+xor rbp, rbp
+mov r9, rdx
+pop rsi
+mov rdx, rsp
+and rsp, 0xfffffffffffffff0
+sub rsp, 8
+```
+
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
