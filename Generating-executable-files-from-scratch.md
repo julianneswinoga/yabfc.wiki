@@ -30,6 +30,38 @@ File location is the physical address offsets (offsets because the operating sys
 # Arbitrary numbers and where to find them
 I initially was planning to make a 32 bit ELF, so initial poking around on various threads lead me to the magical "somewhere above `0x8048000`" number which is ~128 MiB.  In 64 bit land, the `0x4000000` address seemed to be used so this is now the origin memory address used going forward.  A thread that explains some of the magic that these numbers represent is [here](https://stackoverflow.com/questions/39689516/why-is-address-0x400000-chosen-as-a-start-of-text-segment-in-x86-64-abi).
 
+The structure of our ELF file will be as follows:
+```C
+#define ORG (0x4000000) // Origin memory address
+
+#define PGM_HEADER_TBL_LOC (sizeof(Elf64_Ehdr)) // Program header location
+#define PGM_HEADER_SIZE (sizeof(Elf64_Phdr))    // Program header size
+#define SEC_HEADER_SIZE (sizeof(Elf64_Shdr))    // Section header size
+#define PGM_HEADER_NUM (2)                      // Number of program headers
+#define SEC_HEADER_NUM (4)                      // Number of section headers
+
+#define TEXT_FILE_LOC (PGM_HEADER_TBL_LOC + (PGM_HEADER_NUM * PGM_HEADER_SIZE)) // .text file location
+#define TEXT_MEM_LOC (ORG + TEXT_FILE_LOC)                                      // .text memory location
+
+#define ENTRY_POINT TEXT_MEM_LOC // Executable entry point
+```
+
+## File layout:
+Section | Notes
+--- | ---
+ELF Header | -
+Program Header Table: Program Header 1 | For the .text section
+Program Header Table: Program Header 2 | For the .data section
+.text section | x86 Assembly code
+.data section | General data storage
+.shrtrab section | String table
+Section Header table: Section Header 1 | Mandatory null section
+Section Header table: Section Header 2 | For the .text section
+Section Header table: Section Header 3 | For the .data section
+Section Header table: Section Header 4 | For the .shrtrab section
+
+The ELF header is the first thing in the file.  Directly following that is the program header table, with two program headers following.
+
 # List of resources
 * http://www.skyfree.org/linux/references/ELF_Format.pdf - ELF file format specification
 * https://github.com/corkami/pics/blob/master/binary/elf101/elf101-64.pdf - Visualization of how an ELF file goes together
