@@ -1,5 +1,5 @@
 # Introduction
-The first step in getting the operating system to execute arbitrary assembly is to figure out what types of executable files your operating system supports.  Since I would be developing my compiler on Linux, the suitable Executable and Linkable Format [(ELF)](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) was chosen.  There is a veritable wealth of information on the composition of ELF files, however since the ELF standard is [very large and overarching](http://www.skyfree.org/linux/references/ELF_Format.pdf) it is not a simple matter to be able to pick and choose what is needed to get a bare minimum example working.  As such, I am writing this as a compendium of all the research and piecing together that I did to be able to write [YABFC](https://github.com/cameronswinoga/yabfc).
+The first step in getting the operating system to execute arbitrary assembly is to figure out what types of executable files your operating system supports.  Since I would be developing my compiler on Linux, the suitable Executable and Linkable Format [(ELF)](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) was chosen.  There is a veritable wealth of information on the composition of ELF files however, and since the ELF standard is [very large and overarching](http://www.skyfree.org/linux/references/ELF_Format.pdf) it is not a simple matter to be able to pick and choose what is needed to get a bare minimum example working.  As such, I am writing this as a compendium of all the research and piecing together that I did to be able to write [YABFC](https://github.com/cameronswinoga/yabfc).
 
 # Starting at the top
 Looking through the [documentation for the system standard header elf.h](https://linux.die.net/man/5/elf), there is a few given structures that we can use to set up the executable file.  For certain reasons I will be using a 64 bit version of an ELF executable rather than a 32 bit version.  The first few lines for setup are pretty straight forward and rigorously defined:
@@ -23,14 +23,14 @@ ELFHeader.e_machine = EM_X86_64;          // AMD x86-64
 ELFHeader.e_version = EV_CURRENT;         // Current version
 ```
 
-After this, things start to get a little more complicated.  We need to configure the entry point of the program, program & section header table offsets as well as header sizes.  The ELF specification does not define where all the different sections are to be placed in the file as long as the memory offsets correspond to a section of memory with the correct data.  An important distinction here is the difference between memory on file and program runtime memory, hereby referred to as memory location (_MEM_LOC) and file location (_FILE_LOC).
+After this, things start to get a little more complicated.  We need to configure the entry point of the program, program & section header table offsets as well as header sizes.  The ELF specification does not define where all the different sections are to be placed in the file as long as the memory offsets correspond to a section of memory with the correct data.  An important distinction here is the difference between memory on file and program runtime memory, hereby referred to as file location (_FILE_LOC) and memory location (_MEM_LOC).
 
 File location is the physical address offsets (offsets because the operating system abstracts the ACTUAL physical address) of the file that you are creating.  This is telling the operating system where to look in your file in order to read the correct data.  This data is then put into the program runtime memory ([virtual address space](https://en.wikipedia.org/wiki/Virtual_address_space)) where it can be dynamically read by the program.  Saying that, we need to start by picking a virtual address from where to base the program.
 
 # Arbitrary numbers and where to find them
 I initially was planning to make a 32 bit ELF, so initial poking around on various threads lead me to the magical "somewhere above `0x8048000`" number which is ~128 MiB.  In 64 bit land, the `0x4000000` address seemed to be used so this is now the origin memory address used going forward.  A thread that explains some of the magic that these numbers represent is [here](https://stackoverflow.com/questions/39689516/why-is-address-0x400000-chosen-as-a-start-of-text-segment-in-x86-64-abi).
 
-The structure of our ELF file will be as follows:
+The memory structure of our ELF file will be as follows:
 ```C
 #define ORG (0x4000000) // Origin memory address
 
