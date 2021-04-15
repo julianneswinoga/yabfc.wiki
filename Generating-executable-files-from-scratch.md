@@ -76,11 +76,12 @@ As the section header table is at the end of the file, and we don't actually hav
 Next up is to tell the ELF header how many sections we have and how big they are.
 ```C
 ELFHeader.e_phentsize = PGM_HEADER_SIZE; // Size of each program header
-ELFHeader.e_phnum = PGM_HEADER_NUM;      // Number of entries in program header table
+ELFHeader.e_phnum     = PGM_HEADER_NUM;  // Number of entries in program header table
 ELFHeader.e_shentsize = SEC_HEADER_SIZE; // Section header size, in bytes
-ELFHeader.e_shnum = SEC_HEADER_NUM;      // Number of entries in section header
+ELFHeader.e_shnum     = SEC_HEADER_NUM;  // Number of entries in section header
 
-ELFHeader.e_shstrndx = SHN_UNDEF; // Section header table index of the entry associated with the section name string table, to be set later
+// Section header table index of the entry associated with the section name string table, to be set later
+ELFHeader.e_shstrndx = SHN_UNDEF;
 ```
 
 # Program Header Table
@@ -98,14 +99,14 @@ programHeaderText.p_memsz  = lengthoftext;
 programHeaderText.p_align  = 0x0;              // No alignment
 
 Elf64_Phdr programHeaderData;
-programHeaderText.p_type   = PT_LOAD;
-programHeaderText.p_flags  = PF_R + PF_W + PF_X;           // Segment permissions
-programHeaderText.p_offset = TEXT_FILE_LOC + lengthoftext; // File offset for the contents of the segment
-programHeaderText.p_vaddr  = TEXT_MEM_LOC + lengthoftext;  // Virtual address where the segment will be loaded
-programHeaderText.p_paddr  = TEXT_MEM_LOC + lengthoftext;  // Same as p_vaddr for "reasons"
-programHeaderText.p_filesz = lengthofdata;                 // Length of segment in bytes
-programHeaderText.p_memsz  = lengthofdata;
-programHeaderText.p_align  = 0x0;                          // No alignment
+programHeaderData.p_type   = PT_LOAD;
+programHeaderData.p_flags  = PF_R + PF_W + PF_X;           // Segment permissions
+programHeaderData.p_offset = TEXT_FILE_LOC + lengthoftext; // File offset for the contents of the segment
+programHeaderData.p_vaddr  = TEXT_MEM_LOC + lengthoftext;  // Virtual address where the segment will be loaded
+programHeaderData.p_paddr  = TEXT_MEM_LOC + lengthoftext;  // Same as p_vaddr for "reasons"
+programHeaderData.p_filesz = lengthofdata;                 // Length of segment in bytes
+programHeaderData.p_memsz  = lengthofdata;
+programHeaderData.p_align  = 0x0;                          // No alignment
 ```
 
 Notice how we define the .data section as a relative offset directly after the .text section, as well as the permissions on each segment.  You cannot write to the .text section but you can read, write, as well as execute data from the .data section.
